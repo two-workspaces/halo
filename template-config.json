@@ -1,0 +1,132 @@
+{
+  "buckets": {},
+  "services": {
+    "d868ea07-693a-4861-b5de-ea200a454f66": {
+      "icon": "https://raw.githubusercontent.com/halo-dev/halo/v2.27.4/ui/src/assets/logo.svg",
+      "name": "Halo",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/halo",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "healthcheckPath": "/actuator/health/readiness",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/root/.halo2"
+      },
+      "volumeMounts": {
+        "374438d6-1db6-43aa-ab4d-598267e98640": {
+          "mountPath": "/root/.halo2"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8090": {
+            "port": 8090
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8090",
+          "description": "Web port. Keep this in sync with the public domain.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Allow time for database setup on the first start.",
+          "isOptional": false
+        },
+        "HALO_EXTERNAL_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public HTTPS URL without a trailing slash.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Initial password for admin. Change it in Halo after first sign-in.",
+          "isOptional": false
+        },
+        "SITE_TITLE": {
+          "defaultValue": "My site",
+          "description": "Initial site name, up to 80 characters. Change it in Halo after setup.",
+          "isOptional": false
+        },
+        "SPRING_R2DBC_URL": {
+          "defaultValue": "r2dbc:pool:postgresql://${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}",
+          "description": "Postgres on the private network.",
+          "isOptional": false
+        },
+        "SPRING_R2DBC_USERNAME": {
+          "defaultValue": "${{Postgres.POSTGRES_USER}}",
+          "description": "Private database user.",
+          "isOptional": false
+        },
+        "SPRING_R2DBC_PASSWORD": {
+          "defaultValue": "${{Postgres.POSTGRES_PASSWORD}}",
+          "description": "Private database password.",
+          "isOptional": false
+        }
+      }
+    },
+    "97ec64ee-7c58-4562-889d-ae5c9746ec36": {
+      "icon": "https://devicons.railway.com/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "startCommand": "/bin/sh -c 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; sb=$((m / 1048576 / 8)); [ $sb -gt 128 ] && sb=128; [ $sb -lt 32 ] && sb=32; exec docker-entrypoint.sh postgres -c shared_buffers=${sb}MB'"
+      },
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "c19c5f48-3e39-4e07-ba45-fbbc51b55421": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      },
+      "variables": {
+        "POSTGRES_USER": {
+          "defaultValue": "postgres",
+          "description": "Private database user.",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Database password, generated at deploy.",
+          "isOptional": false
+        },
+        "POSTGRES_DB": {
+          "defaultValue": "halo",
+          "description": "Database created on the first boot.",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data directory: a folder inside the volume (the volume root holds lost+found).",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{POSTGRES_USER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{POSTGRES_DB}}",
+          "description": "Connection string on the private network, for your own tools.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Lets Postgres shut down cleanly on a redeploy.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}

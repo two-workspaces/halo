@@ -1,0 +1,7 @@
+{
+  "name": "Halo",
+  "short_name": "Halo CMS",
+  "description": "Open-source website builder and blog CMS with themes, plugins and Postgres",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/halo-dev/halo/v2.27.4/ui/src/assets/logo.svg"
+}
