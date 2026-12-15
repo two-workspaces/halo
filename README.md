@@ -32,6 +32,10 @@ Postgres stores content, settings and accounts. Its volume is mounted at `/var/l
 
 The wrapper uses the pinned `halohub/halo:2.27.4` image and the built-in setup form on loopback. It checks the actual database on every start, so replacing an empty database does not expose a public installer. The public domain serves the site and login page. Only health is enabled on the management interface. Railway checks `/actuator/health/readiness`. A setup notice explains invalid settings or insufficient memory. If you see it, fix the settings and redeploy.
 
+**Memory and cost.** With 1 GB per service, Halo used about 450 MiB and Postgres about 60 MiB during a short test with the default theme and a small upload. That level of memory use costs roughly $5 a month, plus CPU, storage and traffic. Leave headroom for plugins, uploads and indexing.
+
+**Registration.** The upstream sign-up form can still be viewed when registration is off. Submitting it does not create an account. Halo may log plugin shutdown errors between the two launches. Check the public homepage and console after the second launch.
+
 ## Why Deploy Halo on Railway?
 
 Railway manages the HTTPS endpoint, private network and volumes. Use one replica per volume.
